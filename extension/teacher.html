@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>ClassPulse - Teacher Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f0f23;
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+
+    .top-bar {
+      background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .top-bar h1 { font-size: 20px; color: white; }
+
+    .top-bar .session-info {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .top-bar .code-badge {
+      background: rgba(255,255,255,0.2);
+      padding: 6px 16px;
+      border-radius: 8px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      color: white;
+    }
+
+    .top-bar .student-count {
+      color: rgba(255,255,255,0.8);
+      font-size: 14px;
+    }
+
+    .top-bar .student-count strong {
+      font-size: 20px;
+      color: white;
+    }
+
+    .btn-end {
+      background: rgba(255,255,255,0.15);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .btn-end:hover { background: rgba(255,255,255,0.25); }
+
+    .btn-summary {
+      background: rgba(255,255,255,0.15);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .btn-summary:hover { background: rgba(255,255,255,0.25); }
+
+    /* Pulse Section - the main glanceable view */
+    .pulse-section {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 32px;
+    }
+
+    .pulse-label {
+      font-size: 13px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .pulse-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .pulse-card {
+      background: rgba(255,255,255,0.05);
+      border-radius: 20px;
+      padding: 32px 24px;
+      text-align: center;
+      border: 2px solid transparent;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .pulse-card.highlight { transform: scale(1.03); }
+    .pulse-card.building { border-color: rgba(231, 76, 60, 0.4); }
+    .pulse-card.building.highlight { border-color: #e74c3c; background: rgba(231,76,60,0.08); }
+    .pulse-card.gotIt { border-color: rgba(46, 204, 113, 0.4); }
+    .pulse-card.gotIt.highlight { border-color: #2ecc71; background: rgba(46,204,113,0.08); }
+    .pulse-card.goFurther { border-color: rgba(52, 152, 219, 0.4); }
+    .pulse-card.goFurther.highlight { border-color: #3498db; background: rgba(52,152,219,0.08); }
+
+    .pulse-icon { font-size: 48px; margin-bottom: 12px; }
+    .pulse-count {
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .building .pulse-count { color: #e74c3c; }
+    .gotIt .pulse-count { color: #2ecc71; }
+    .goFurther .pulse-count { color: #3498db; }
+
+    .pulse-label-text { font-size: 14px; color: #aaa; margin-top: 8px; }
+
+    .pulse-bar-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 4px;
+      margin-top: 16px;
+      overflow: hidden;
+    }
+
+    .pulse-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+      width: 0%;
+    }
+
+    .building .pulse-bar-fill { background: #e74c3c; }
+    .gotIt .pulse-bar-fill { background: #2ecc71; }
+    .goFurther .pulse-bar-fill { background: #3498db; }
+
+    /* Aggregate bar */
+    .aggregate-bar {
+      max-width: 900px;
+      margin: 0 auto 40px;
+      padding: 0 32px;
+    }
+
+    .bar-track {
+      height: 40px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .bar-segment {
+      height: 100%;
+      transition: width 0.5s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: white;
+      min-width: 0;
+    }
+
+    .bar-segment.building { background: #e74c3c; }
+    .bar-segment.gotIt { background: #2ecc71; }
+    .bar-segment.goFurther { background: #3498db; }
+    .bar-segment.none { background: rgba(255,255,255,0.08); color: #666; }
+
+    /* Waiting state */
+    .waiting {
+      text-align: center;
+      padding: 80px 32px;
+    }
+
+    .waiting .icon { font-size: 64px; margin-bottom: 16px; }
+    .waiting h2 { font-size: 24px; color: #aaa; margin-bottom: 8px; }
+    .waiting p { color: #666; }
+
+    /* Summary Modal */
+    .summary-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .summary-overlay.visible { display: flex; }
+
+    .summary-panel {
+      background: #1a1a2e;
+      border-radius: 16px;
+      padding: 32px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .summary-panel h2 { margin-bottom: 20px; color: white; }
+
+    .summary-stat {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .summary-stat .label { color: #aaa; }
+    .summary-stat .value { font-weight: 700; }
+
+    .summary-section { margin-top: 20px; }
+    .summary-section h3 { font-size: 14px; color: #888; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+
+    .slide-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .slide-chip {
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .slide-chip.struggle { background: rgba(231,76,60,0.2); color: #e74c3c; }
+    .slide-chip.confident { background: rgba(46,204,113,0.2); color: #2ecc71; }
+    .slide-chip.extension { background: rgba(52,152,219,0.2); color: #3498db; }
+
+    .summary-close {
+      margin-top: 24px;
+      width: 100%;
+      padding: 12px;
+      background: #6c5ce7;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .summary-none {
+      color: #666;
+      font-style: italic;
+      font-size: 13px;
+    }
+
+    /* No students yet */
+    .empty-pulse {
+      text-align: center;
+      color: #555;
+      font-size: 14px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <h1>ClassPulse</h1>
+    <div class="session-info">
+      <div class="code-badge" id="codeDisplay">----</div>
+      <div class="student-count"><strong id="studentCount">0</strong> students</div>
+      <button class="btn-summary" id="btnSummary">Session Summary</button>
+      <button class="btn-end" id="btnEnd">End Session</button>
+    </div>
+  </div>
+
+  <div id="waitingView" class="waiting">
+    <div class="icon">&#x1F4E1;</div>
+    <h2>Waiting for students...</h2>
+    <p>Share the code above with your class to get started</p>
+  </div>
+
+  <div id="dashboardView" style="display:none;">
+    <div class="pulse-section">
+      <div class="pulse-label">Class Pulse - Right Now</div>
+      <div class="pulse-cards">
+        <div class="pulse-card building">
+          <div class="pulse-icon">&#x1F9F1;</div>
+          <div class="pulse-count" id="buildingCount">0</div>
+          <div class="pulse-label-text">Still building</div>
+          <div class="pulse-bar-track"><div class="pulse-bar-fill" id="buildingBar"></div></div>
+        </div>
+        <div class="pulse-card gotIt">
+          <div class="pulse-icon">&#x1F44D;</div>
+          <div class="pulse-count" id="gotItCount">0</div>
+          <div class="pulse-label-text">Got it</div>
+          <div class="pulse-bar-track"><div class="pulse-bar-fill" id="gotItBar"></div></div>
+        </div>
+        <div class="pulse-card goFurther">
+          <div class="pulse-icon">&#x1F680;</div>
+          <div class="pulse-count" id="goFurtherCount">0</div>
+          <div class="pulse-label-text">Want to go further</div>
+          <div class="pulse-bar-track"><div class="pulse-bar-fill" id="goFurtherBar"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="aggregate-bar">
+      <div class="bar-track" id="aggregateBar">
+        <div class="bar-segment none" style="width:100%">No flags yet</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Modal -->
+  <div class="summary-overlay" id="summaryOverlay">
+    <div class="summary-panel">
+      <h2>Session Summary</h2>
+      <div id="summaryContent"></div>
+      <button class="summary-close" id="btnCloseSummary">Close</button>
+    </div>
+  </div>
+
+  <script src="teacher.js"></script>
+</body>
+</html>
