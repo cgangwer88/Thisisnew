@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #0F1117;
+    color: #E8E4D9;
+    font-family: 'Source Serif 4', Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  ::selection {
+    background-color: #C8973A33;
+    color: #E8E4D9;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #1A1D27;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #2E3147;
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #C8973A55;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-pf-accent text-pf-bg font-semibold px-6 py-3 rounded-lg hover:bg-pf-accent-dim transition-colors duration-200 disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply border border-pf-border text-pf-text px-5 py-2.5 rounded-lg hover:border-pf-accent hover:text-pf-accent transition-colors duration-200;
+  }
+
+  .card {
+    @apply bg-pf-surface border border-pf-border rounded-xl p-5;
+  }
+
+  .standard-code {
+    font-family: 'JetBrains Mono', monospace;
+    @apply text-xs text-pf-accent font-medium tracking-wider;
+  }
+}
